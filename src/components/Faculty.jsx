@@ -93,6 +93,17 @@ const Faculty = memo(() => {
     }
   }, [])
 
+  // Student Advisors get their own row, then Convenors, then everyone else.
+  // Order inside each row follows the admin panel's order index.
+  const roleOf = (b) => (b.title || '').trim().toLowerCase()
+  const isAdvisor = (b) => roleOf(b).includes('advisor')
+  const isConvenor = (b) => /^(associate\s+)?convenor$/.test(roleOf(b))
+  const bearerRows = [
+    officeBearers.filter(isAdvisor),
+    officeBearers.filter((b) => !isAdvisor(b) && isConvenor(b)),
+    officeBearers.filter((b) => !isAdvisor(b) && !isConvenor(b))
+  ]
+
   return (
     <section className="section faculty" id="people">
       <span
@@ -131,23 +142,27 @@ const Faculty = memo(() => {
         <div className="people-category office-bearers-category">
           <h3 className="people-category-title">Office Bearers</h3>
           {officeBearers.length > 0 ? (
-            <div className="faculty-grid">
-              {officeBearers.map((bearer, index) => (
-                <div key={index} className="faculty-card">
-                  <div className="faculty-image-wrapper">
-                    <img
-                      src={bearer.image}
-                      alt={bearer.name}
-                      className="faculty-image"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <h3 className="faculty-name">{bearer.name}</h3>
-                  {bearer.title && <p className="faculty-title">{bearer.title}</p>}
+            bearerRows
+              .filter((row) => row.length > 0)
+              .map((row, rowIndex) => (
+                <div key={rowIndex} className="faculty-grid">
+                  {row.map((bearer, index) => (
+                    <div key={index} className="faculty-card">
+                      <div className="faculty-image-wrapper">
+                        <img
+                          src={bearer.image}
+                          alt={bearer.name}
+                          className="faculty-image"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </div>
+                      <h3 className="faculty-name">{bearer.name}</h3>
+                      {bearer.title && <p className="faculty-title">{bearer.title}</p>}
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              ))
           ) : (
             <div className="office-bearers-placeholder">
               <p>Office bearers list and photographs will be updated soon.</p>
